@@ -33,7 +33,26 @@
             Console.WriteLine("the total parcel: " + total);
             Console.WriteLine("the heaviest parcel: " + heaviest);
             Console.WriteLine("the lightest parcel: " + lightest);
-           
+            Console.WriteLine("please Enter the city name: ");
+            string city = Console.ReadLine();
+            int days = GetDeliveryDays(city);
+            Console.WriteLine("Delivery days:" + days);
         }
+
+        static int GetDeliveryDays(string city)
+        {
+            switch (city)
+            {
+                case "Riyadh":
+                    return 1;
+                case "Jeddah":
+                case " Dammam":
+                    return 2;
+                default:
+                    return 4;
+            }
+
+        }
+
     }
 }
