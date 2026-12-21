@@ -19,14 +19,23 @@
                     switch (value)
                     {
                         case 1:
+
+                            int parcel;
                             Console.WriteLine("How many parcels there are ? ");
-                            int parcel = Convert.ToInt32(Console.ReadLine());
+                            while (!int.TryParse(Console.ReadLine(), out parcel) || parcel <= 0)
+                            {
+                              Console.WriteLine("Please enter a positive number of parcels: ");
+                            }
                             decimal total = 0;
                             decimal heaviest = 0, lightest = 0;
                             for (int i = 1; i <= parcel; i++)
                             {
-                                Console.WriteLine("Enter weight for parcel " + i);
-                                decimal weight = Convert.ToDecimal(Console.ReadLine());
+                               decimal weight;
+                               Console.WriteLine("Enter weight for parcel " + i);
+                                while(!decimal.TryParse(Console.ReadLine(), out weight) || weight <= 0)
+                                {
+                                    Console.WriteLine("Please enter a number greater than 0: ");
+                                }
                                 total += weight;
 
                                 if (i == 1)
@@ -53,14 +62,14 @@
 
                         case 2:
                             Console.WriteLine("please Enter the city name: ");
-                            string city = Console.ReadLine();
+                            string city = Console.ReadLine() ??"";
                             int days = GetDeliveryDays(city);
                             Console.WriteLine("Delivery days:" + days);
                             break;
 
                         case 3:
                             Console.WriteLine("the Tracking Number: ");
-                            string tracking = Console.ReadLine();
+                            string tracking = Console.ReadLine() ??"";
                             bool isValid = IsValidTrackingNumber(tracking);
                             Console.WriteLine("Valid tracking number: " + isValid);
                             break;
@@ -84,12 +93,12 @@
 
         static int GetDeliveryDays(string city)
         {
-            switch (city)
+            switch (city.ToLower())
             {
-                case "Riyadh":
+                case "riyadh":
                     return 1;
-                case "Jeddah":
-                case "Dammam":
+                case "jeddah":
+                case "dammam":
                     return 2;
                 default:
                     return 4;
@@ -108,7 +117,7 @@
                 {
                     return false;
                 }
-                else if (i < 11 && !char.IsDigit(number[i]))
+                else if (i >= 2 && i < 11 && !char.IsDigit(number[i]))
                 {
                     return false;
                 }
