@@ -49,6 +49,10 @@
                             {
                                 Console.WriteLine("invalid tracking number");
                             }
+                            else if (city == "")
+                            {
+                                Console.WriteLine("city cannot be empty");
+                            }
                             else
                             {
                                 bool exists = false;
