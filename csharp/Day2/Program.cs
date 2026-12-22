@@ -95,7 +95,8 @@
                             foreach (string tracking in trackingNumbers)
                             {
                                 int days = GetDeliveryDays(cities[index]);
-                                Console.WriteLine($"{index + 1}. {tracking} | {cities[index]} | {weights[index]:F2} kg | {days} day");
+                                string dayCount = days == 1 ? "day" : "days";
+                                Console.WriteLine($"{index + 1}. {tracking} | {cities[index]} | {weights[index]:F2} kg | {days} {dayCount}");
                                 index++;
                             }
                         }
@@ -113,7 +114,8 @@
                             if (cities[i].ToLower() == searchCity.ToLower())
                             {
                                 int days = GetDeliveryDays(cities[i]);
-                                Console.WriteLine($"{trackingNumbers[i]} | {cities[i]} | {weights[i]:F2} kg | {days} day");
+                                string dayCount = days == 1 ? "day" : "days";
+                                Console.WriteLine($"{trackingNumbers[i]} | {cities[i]} | {weights[i]:F2} kg | {days} {dayCount}");
                                 count++;
                                 totalWeight += weights[i];
                             }
