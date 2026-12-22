@@ -210,6 +210,7 @@
 
         static bool IsValidTrackingNumber(string number)
         {
+            number = number.ToUpper();
             if (number.Length != 13)
             {
                 return false;
