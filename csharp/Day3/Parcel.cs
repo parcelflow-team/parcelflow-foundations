@@ -65,5 +65,44 @@ namespace parcels
 
         }
 
+        public void ChangeStatus(ParcelStatus newStatus)
+        {
+            bool isAllowed = false;
+            switch(Status)
+            {
+                case ParcelStatus.Created:
+                    isAllowed = newStatus == ParcelStatus.PickedUp;
+                    break;
+
+                case ParcelStatus.PickedUp:
+                    isAllowed = newStatus == ParcelStatus.AtHub;
+                    break;
+
+                case ParcelStatus.AtHub:
+                    isAllowed = newStatus == ParcelStatus.OutForDelivery;
+                    break;
+
+                case ParcelStatus.OutForDelivery:
+                   isAllowed = newStatus == ParcelStatus.Delivered || newStatus == ParcelStatus.Failed;
+                    break;
+
+                case ParcelStatus.Failed:
+                    isAllowed = newStatus == ParcelStatus.AtHub;
+                    break;
+
+                case ParcelStatus.Delivered:
+                    isAllowed = false;
+                    break;
+            }
+            if(!isAllowed)
+            {
+                throw new InvalidOperationException($"Cannot change status from {Status} to {newStatus}.");
+            }
+            else 
+            {
+                Status = newStatus;
+            }
+        }
+
     }
 }
