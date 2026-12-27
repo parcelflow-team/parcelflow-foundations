@@ -7,6 +7,35 @@ namespace parcels
         public decimal Weight { get; private set; }
         public ParcelStatus Status { get; private set; }
 
+        private static bool IsValidTrackingNumber(string number)
+        {
+            number = number.ToUpper();
+            if (number.Length != 13)
+            {
+                return false;
+            }
+            for (int i = 0; i < 13; i++)
+            {
+                if (i < 2 && !char.IsLetter(number[i]))
+                {
+                    return false;
+                }
+                else if (i >= 2 && i < 11 && !char.IsDigit(number[i]))
+                {
+                    return false;
+                }
+                else if (i == 11 && number[i] != 'S')
+                {
+                    return false;
+                }
+                else if (i == 12 && number[i] != 'A')
+                {
+                    return false;
+                }
+            }
+            return true;
+        }
+
         public Parcel(string trackingNumber, string city, decimal weight)
         {
             if (string.IsNullOrWhiteSpace(trackingNumber))
@@ -15,9 +44,9 @@ namespace parcels
             }
             trackingNumber = trackingNumber.Trim().ToUpper();
 
-            if (trackingNumber.Length != 13 || !trackingNumber.EndsWith("SA"))
+            if (!IsValidTrackingNumber(trackingNumber))
             {
-                throw new ArgumentException("Tracking number must be 13 characters and end with SA");
+                throw new ArgumentException("Invalid tracking number. Must be 2 letters, 9 digits, then SA.");
             }
 
             if (string.IsNullOrWhiteSpace(city))
@@ -30,45 +59,38 @@ namespace parcels
             {
                 throw new ArgumentException("the Weight must be more than 0");
             }
+
             TrackingNumber = trackingNumber;
             City = city;
             Weight = weight;
             Status = ParcelStatus.Created;
+        }
 
+        public int GetDeliveryDays()
+        {
+            switch (City.ToLower())
+            {
+                case "riyadh":
+                    return 1;
+                case "jeddah":
+                case "dammam":
+                    return 2;
+                default:
+                    return 4;
+            }
         }
 
         public override string ToString()
         {
-            int days;
-            switch (City.ToLower())
-            {
-                case "riyadh":
-                    days = 1;
-                    break;
-
-                case "dammam":
-                    days = 2;
-                    break;
-
-                case "amman":
-                    days = 3;
-                    break;
-
-                default:
-                    days = 4;
-                    break;
-
-
-            }
+            int days = GetDeliveryDays();
             string dayWord = days == 1 ? "day" : "days";
             return $"{TrackingNumber} | {City} | {Weight:F2} kg | {days} {dayWord} | {Status}";
-
         }
 
         public void ChangeStatus(ParcelStatus newStatus)
         {
             bool isAllowed = false;
-            switch(Status)
+            switch (Status)
             {
                 case ParcelStatus.Created:
                     isAllowed = newStatus == ParcelStatus.PickedUp;
@@ -83,7 +105,7 @@ namespace parcels
                     break;
 
                 case ParcelStatus.OutForDelivery:
-                   isAllowed = newStatus == ParcelStatus.Delivered || newStatus == ParcelStatus.Failed;
+                    isAllowed = newStatus == ParcelStatus.Delivered || newStatus == ParcelStatus.Failed;
                     break;
 
                 case ParcelStatus.Failed:
@@ -94,15 +116,14 @@ namespace parcels
                     isAllowed = false;
                     break;
             }
-            if(!isAllowed)
+            if (!isAllowed)
             {
                 throw new InvalidOperationException($"Cannot change status from {Status} to {newStatus}.");
             }
-            else 
+            else
             {
                 Status = newStatus;
             }
         }
-
     }
 }
