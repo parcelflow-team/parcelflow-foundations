@@ -147,11 +147,40 @@
                             {
                                 Console.WriteLine($"Current status: {targetParcel.Status}");
                                 Console.WriteLine("Choose new status: Created, PickedUp, AtHub, OutForDelivery, Delivered, Failed");
-                                string statusText = (Console.ReadLine() ?? "").Trim();
+                                string statusText = (Console.ReadLine() ?? "").Trim().ToLower();
 
-                                if (!Enum.TryParse<ParcelStatus>(statusText, true, out ParcelStatus newStatus) || !Enum.IsDefined(typeof(ParcelStatus), newStatus))
+                                ParcelStatus newStatus;
+                                bool valid = true;
+
+                                switch (statusText)
                                 {
-                                    Console.WriteLine("Invalid status name.");
+                                    case "created":
+                                        newStatus = ParcelStatus.Created;
+                                        break;
+                                    case "pickedup":
+                                        newStatus = ParcelStatus.PickedUp;
+                                        break;
+                                    case "athub":
+                                        newStatus = ParcelStatus.AtHub;
+                                        break;
+                                    case "outfordelivery":
+                                        newStatus = ParcelStatus.OutForDelivery;
+                                        break;
+                                    case "delivered":
+                                        newStatus = ParcelStatus.Delivered;
+                                        break;
+                                    case "failed":
+                                        newStatus = ParcelStatus.Failed;
+                                        break;
+                                    default:
+                                        valid = false;
+                                        newStatus = ParcelStatus.Created;
+                                        break;
+                                }
+
+                                if (!valid)
+                                {
+                                    Console.WriteLine("Invalid status name. Please enter one status name only.");
                                 }
                                 else
                                 {
