@@ -1,11 +1,12 @@
 namespace parcels
 {
-    class Parcel
+   public class Parcel
     {
         public string TrackingNumber { get; private set; }
         public string City { get; private set; }
         public decimal Weight { get; private set; }
         public ParcelStatus Status { get; private set; }
+        public Courier? Courier { get; private set; }
 
         private static bool IsValidTrackingNumber(string number)
         {
@@ -84,7 +85,8 @@ namespace parcels
         {
             int days = GetDeliveryDays();
             string dayWord = days == 1 ? "day" : "days";
-            return $"{TrackingNumber} | {City} | {Weight:F2} kg | {days} {dayWord} | {Status}";
+            string courierText = Courier == null ? "no courier" : Courier.Name;
+            return $"{TrackingNumber} | {City} | {Weight:F2} kg | {days} {dayWord} | {Status} | {courierText}";
         }
 
         public void ChangeStatus(ParcelStatus newStatus)
@@ -93,7 +95,7 @@ namespace parcels
             switch (Status)
             {
                 case ParcelStatus.Created:
-                    isAllowed = newStatus == ParcelStatus.PickedUp;
+                    isAllowed = newStatus == ParcelStatus.PickedUp && Courier != null;
                     break;
 
                 case ParcelStatus.PickedUp:
@@ -124,6 +126,14 @@ namespace parcels
             {
                 Status = newStatus;
             }
+        }
+        public void AssignCourier(Courier courier)
+        {
+            if (Status != ParcelStatus.Created)
+            {
+                throw new InvalidOperationException("Cannot assign courier unless parcel status is Created");
+            }
+            Courier = courier;
         }
     }
 }

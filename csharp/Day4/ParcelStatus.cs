@@ -1,6 +1,6 @@
 namespace parcels
 {
-    enum ParcelStatus
+   public enum ParcelStatus
     {
         Created,
         PickedUp,
