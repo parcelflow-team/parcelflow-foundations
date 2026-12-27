@@ -17,13 +17,15 @@
                 Console.WriteLine("4. Remove parcel");
                 Console.WriteLine("5. Weight bands");
                 Console.WriteLine("6. Change status");
+                Console.WriteLine("7. Show price");
+                Console.WriteLine("8. Assign courier");
                 Console.WriteLine("0. Exit");
                 Console.Write("Choose an option: ");
 
                 string input = Console.ReadLine() ?? "";
                 if (!int.TryParse(input, out int choice))
                 {
-                    Console.WriteLine("Invalid input. Please enter a number from 0 to 6.");
+                    Console.WriteLine("Invalid input. Please enter a number from 0 to 8.");
                     continue;
                 }
 
@@ -187,6 +189,69 @@
                                     targetParcel.ChangeStatus(newStatus);
                                     Console.WriteLine($"Status updated to {targetParcel.Status}");
                                 }
+                            }
+                            break;
+
+                        case 7:
+                            Console.WriteLine("Enter tracking number:");
+                            string trackForPrice = Console.ReadLine() ?? "";
+                            Parcel? priceParcel = manager.FindByTrackingNumber(trackForPrice);
+
+                            if (priceParcel == null)
+                            {
+                                Console.WriteLine("Parcel not found");
+                            }
+                            else
+                            {
+                                Console.WriteLine("Choose shipping type (standard / express):");
+                                string shippingType = (Console.ReadLine() ?? "").Trim().ToLower();
+
+                                IPriceCalculator? calculator = null;
+                                if (shippingType == "standard")
+                                {
+                                    calculator = new StandardPriceCalculator();
+                                }
+                                else if (shippingType == "express")
+                                {
+                                    calculator = new ExpressPriceCalculator();
+                                }
+
+                                if (calculator == null)
+                                {
+                                    Console.WriteLine("Invalid shipping type.");
+                                }
+                                else
+                                {
+                                    ShippingService service = new ShippingService(calculator);
+                                    decimal price = service.GetPrice(priceParcel);
+                                    Console.WriteLine($"Price ({shippingType}): {price:F2}");
+                                }
+                            }
+                            break;
+
+                        case 8:
+                            Console.WriteLine("Enter tracking number:");
+                            string trackForCourier = Console.ReadLine() ?? "";
+                            Parcel? courierParcel = manager.FindByTrackingNumber(trackForCourier);
+
+                            if (courierParcel == null)
+                            {
+                                Console.WriteLine("Parcel not found");
+                            }
+                            else
+                            {
+                                Console.Write("Enter courier name: ");
+                                string name = Console.ReadLine() ?? "";
+
+                                Console.Write("Enter courier phone: ");
+                                string phone = Console.ReadLine() ?? "";
+
+                                Console.Write("Enter courier plate: ");
+                                string plate = Console.ReadLine() ?? "";
+
+                                Courier courier = new Courier(name, phone, plate);
+                                courierParcel.AssignCourier(courier);
+                                Console.WriteLine($"Courier {courier.Name} assigned to {courierParcel.TrackingNumber}");
                             }
                             break;
 
