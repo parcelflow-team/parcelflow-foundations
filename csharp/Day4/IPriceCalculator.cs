@@ -2,6 +2,6 @@ namespace parcels
 {
     interface IPriceCalculator
     {
-        decimal Calculate(decimal price);
+        decimal Calculate(Parcel price);
     }
 }
