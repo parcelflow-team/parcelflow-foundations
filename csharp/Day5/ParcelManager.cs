@@ -14,15 +14,7 @@ namespace parcels
 
             trackingNumber = trackingNumber.Trim().ToUpper();
 
-            foreach (Parcel parcel in parcels)
-            {
-                if (parcel.TrackingNumber == trackingNumber)
-                {
-                    return parcel;
-                }
-            }
-
-            return null;
+            return parcels.FirstOrDefault(p => p.TrackingNumber == trackingNumber);
         }
 
         public void Add(Parcel parcel)
@@ -42,24 +34,15 @@ namespace parcels
 
         public List<Parcel> SearchByCity(string city)
         {
-            List<Parcel> result = new List<Parcel>();
-
+            
             if (string.IsNullOrWhiteSpace(city))
             {
-                return result;
+                return new List<Parcel>();
             }
 
             city = city.Trim().ToLower();
 
-            foreach (Parcel parcel in parcels)
-            {
-                if (parcel.City.ToLower() == city)
-                {
-                    result.Add(parcel);
-                }
-            }
-
-            return result;
+            return parcels.Where(p => p.City.ToLower()== city).ToList();
         }
 
         public bool Remove(string trackingNumber)
