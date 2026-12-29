@@ -1,7 +1,7 @@
 
 namespace parcels
 {
-    class ParcelManager
+   public class ParcelManager
     {
         private List<Parcel> parcels = new List<Parcel>();
 
