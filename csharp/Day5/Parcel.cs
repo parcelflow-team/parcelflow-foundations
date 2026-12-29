@@ -91,6 +91,11 @@ namespace parcels
 
         public void ChangeStatus(ParcelStatus newStatus)
         {
+            if (Status == ParcelStatus.Created && newStatus == ParcelStatus.PickedUp && Courier == null)
+            {
+                throw new InvalidOperationException("Parcel needs a courier first.");
+            }
+
             bool isAllowed = false;
             switch (Status)
             {

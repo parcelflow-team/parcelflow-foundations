@@ -11,7 +11,7 @@ namespace parcels
             {
                 throw new ArgumentException("Name cannot be empty");
             }
-            if (string.IsNullOrWhiteSpace(phone) || phone.Length != 10 || !phone.StartsWith("05") || !long.TryParse(phone, out _))
+            if (string.IsNullOrWhiteSpace(phone) || phone.Length != 10 || !phone.StartsWith("05") || !phone.All(char.IsDigit))
             {
                 throw new ArgumentException("phone number must be 10 digits starting with 05");
             }
