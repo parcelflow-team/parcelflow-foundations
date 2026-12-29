@@ -7,6 +7,7 @@
             ParcelManager manager = new ParcelManager();
 
             bool running = true;
+            ReportService reportService = new ReportService(manager);
             while (running)
             {
                 Console.WriteLine();
@@ -19,13 +20,14 @@
                 Console.WriteLine("6. Change status");
                 Console.WriteLine("7. Show price");
                 Console.WriteLine("8. Assign courier");
+                Console.WriteLine("9. Reports");
                 Console.WriteLine("0. Exit");
                 Console.Write("Choose an option: ");
 
                 string input = Console.ReadLine() ?? "";
                 if (!int.TryParse(input, out int choice))
                 {
-                    Console.WriteLine("Invalid input. Please enter a number from 0 to 8.");
+                    Console.WriteLine("Invalid input. Please enter a number from 0 to 9.");
                     continue;
                 }
 
@@ -252,6 +254,57 @@
                                 Courier courier = new Courier(name, phone, plate);
                                 courierParcel.AssignCourier(courier);
                                 Console.WriteLine($"Courier {courier.Name} assigned to {courierParcel.TrackingNumber}");
+                            }
+                            break;
+
+                        case 9:
+                            ShowReports(reportService);
+                            static void ShowReports(ReportService reportService)
+                            {
+                                var cityReports = reportService.GetCityReports();
+                                if (cityReports.Count == 0)
+                                {
+                                    Console.WriteLine("No parcels yet");
+                                    return;
+                                }
+
+                                Console.WriteLine("\n--- 1. City Reports ---");
+                                foreach (var report in cityReports)
+                                {
+                                    Console.WriteLine($"{report.City}: {report.Count} parcels, {report.TotalWeight} kg");
+                                }
+
+                                Console.WriteLine("\n--- 2. Top 3 Heaviest Parcels ---");
+                                foreach (var parcel in reportService.GetHeaviest(3))
+                                {
+                                    Console.WriteLine($"{parcel.TrackingNumber} - {parcel.City} - {parcel.Weight} kg");
+                                }
+
+                                Console.WriteLine("\n--- 3. Parcels Without Courier ---");
+                                var withoutCourier = reportService.GetWithoutCourier();
+                                if (withoutCourier.Count == 0)
+                                {
+                                    Console.WriteLine("All parcels have a courier.");
+                                }
+                                else
+                                {
+                                    foreach (var parcel in withoutCourier)
+                                    {
+                                        Console.WriteLine($"{parcel.TrackingNumber} - {parcel.City}");
+                                    }
+                                }
+
+                                Console.WriteLine("\n--- 4. Count By Status ---");
+                                foreach (ParcelStatus status in Enum.GetValues<ParcelStatus>())
+                                {
+                                    Console.WriteLine($"{status}: {reportService.CountByStatus(status)}");
+                                }
+
+                                Console.WriteLine("\n--- 5. Total Price ---");
+                                var standardTotal = reportService.GetTotalPrice(new StandardPriceCalculator());
+                                var expressTotal = reportService.GetTotalPrice(new ExpressPriceCalculator());
+                                Console.WriteLine($"Standard: {standardTotal}");
+                                Console.WriteLine($"Express: {expressTotal}");
                             }
                             break;
 
